@@ -36,3 +36,6 @@ import GaussianChain.DependentEndpoint
 import GaussianChain.RationalPhaseObstruction
 import GaussianChain.ReciprocalCollision
 import GaussianChain.ObtuseBessel
+import GaussianChain.VojtaContradictionFramework
+import GaussianChain.ObtuseSimplexAndSmoothness
+import GaussianChain.LatticeRankAndHyperbola
