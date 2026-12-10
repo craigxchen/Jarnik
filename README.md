@@ -106,7 +106,7 @@ The intended contradiction is that high concentration forces either a heavy prim
 ## Nov–Dec 2026 Research & Lean 4.30 Additions
 
 Start with the [Nov–Dec 2026 research summary](docs/swarm_research_summary_2026_11.md)
-and [referee audit log](docs/referee_audit_log.md) (Audits #1–#20) for the full
+and [referee audit log](docs/referee_audit_log.md) (Audits #1–#21) for the full
 index of newly proved unconditional theorems, conditional uniformity bridges,
 obstructions, and Lean 4.30 formalizations:
 
@@ -121,6 +121,8 @@ obstructions, and Lean 4.30 formalizations:
   - `GaussianChain/VojtaContradictionFramework.lean` (dense Markov extraction, tower Schwartz–Zippel escape, exact Knudsen margins, non-vacuous Vojta closure theorems).
   - `GaussianChain/ObtuseSimplexAndSmoothness.lean` (Rankin's obtuse-simplex theorem, `M <= s(Omega(N_prim) + 1)`, split-prime bucket divisibility, largest-prime partition inequalities).
   - `GaussianChain/LatticeRankAndHyperbola.lean` (non-arithmetic 2D lattice `Q`-rank 2/3 classification, hyperbola off-diagonal split-bucket bound, direct-over-`Z` proof of the univariate congruence-lattice obstruction).
+  - `GaussianChain/PrimeDistinctRankin.lean` (continuous-cube Rankin theorem proving the prime-power-independent bounds `M <= s(omega(N_prim) + 1)` on `Z[i]` circles and `D <= s(omega(N) + 1)` on short-interval hyperbola divisors, with concrete sharpness witnesses).
+  - `GaussianChain/DualTreeAndVojtaBridge.lean` (exact constant-1 laminar/ultrametric dual-tree residual bound Lemma A.1 and the standalone type-level `AlpogeVojtaInterface` bridging `VojtaConjecture.lean`'s `Inequality`/`VojtaBothDegrees` to `theoremA`/`theoremB`).
 
 ## Historical research files
 

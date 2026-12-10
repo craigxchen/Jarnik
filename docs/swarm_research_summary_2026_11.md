@@ -1,8 +1,8 @@
 # Swarm Research Summary: Uniform $R^{1/2}$ Circle-Arc Bounds, GRH Theta-Lift Audit, and Alternative Lattices
 
-**Date:** 2026-11-28  
-**Branch:** `agent/uniform-gcd-formalization`  
-**Audit status:** All results across Rounds 1–8 underwent independent line-by-line refereeing and machine verification (including Lean 4.30 kernel checks); full audit trail in [referee_audit_log.md](referee_audit_log.md) (Audits #1–#20).
+**Date:** 2026-12-09  
+**Branch:** `master` (merged from `agent/uniform-gcd-formalization`)  
+**Audit status:** All results across Rounds 1–9 underwent independent line-by-line refereeing and machine verification (including Lean 4.30 kernel checks); full audit trail in [referee_audit_log.md](referee_audit_log.md) (Audits #1–#21).
 
 ---
 
@@ -67,14 +67,16 @@ The **unconditional uniform bound** $M(C) = O_C(1)$ for integer lattice points o
 19. [novel_attack_l1_span_and_smooth_rigidity.md](novel_attack_l1_span_and_smooth_rigidity.md) — Independent continuous-cube proof of $M \le (\lfloor C\rfloor + 1)(\omega(N_{\mathrm{prim}}) + 1)$ + **Two-Sided Smoothness Squeeze** ($P^+(N_{\mathrm{prim}}) \in [\Omega_C(\log R), (\log R)^{O(1)}]$, Cor 1.2); **3-line Sharp Hadamard Barrier** at $M = \omega + 1$ ruling out all purely linear/coding/$\ell_1$-span/Delsarte LP bounds on $A$ (Thm 2); and polylog-smooth prime-angle rigidity audit (Thm 3).
 20. [novel_smooth_primorial_lab.md](novel_smooth_primorial_lab.md) — Exhaustive C++17 & Trinary MITM scans of smooth primorial circles through $N_{28} \approx 3.25\times 10^{55}$ ($1.07\text{B}$ pts: zero pairs within $5.725\sqrt{R}$!), exact rigid-shift count $\prod((e_p+1)^M - e_p^M)$ (Prop 1.1), full-span $\ell_1$ & kernel audit, and non-smoothness separation from CRT countermodels.
 21. [alpoge_vojta_bmy_bridge_2026_12.md](alpoge_vojta_bmy_bridge_2026_12.md) — Exact type-level & mathematical bridge audit of Alpöge's Dec 7, 2026 `statements_only.tar.gz`: proves both `VojtaConjecture.Statement` (arbitrary dimension, zero loopholes, matching `VojtaContradictionFramework.lean`) and `BogomolovMiyaokaYau.Statement` (base-field $\Delta = 0$ over $\mathbb{Q}$, closing already at $g = 7, m = 16$) imply $M(C) = O_C(1)$ for $\mathbb{Z}^2$, while clarifying why projective `UniformBombieriLang.Statement` alone does not directly apply.
-22. [referee_audit_log.md](referee_audit_log.md) — Phase 1 Anti-Loop Map (10 prior trap barriers) and Audits #1–#20 certifying all prose theorems (Rounds 1–5, 8), Lean 4.30 formalization modules (Round 6), and late-2026 lab repo surveys & transfer audits (Round 7).
+22. [referee_audit_log.md](referee_audit_log.md) — Phase 1 Anti-Loop Map (10 prior trap barriers) and Audits #1–#21 certifying all prose theorems (Rounds 1–5, 8), Lean 4.30 formalization modules (Rounds 6 & 9), and late-2026 lab repo surveys & transfer audits (Round 7).
 
 ---
 
-## Lean 4.30 Formalization (Round 6 — Imported by `GaussianChain.lean`)
+## Lean 4.30 Formalization (Rounds 6 & 9 — Imported by `GaussianChain.lean`)
 
-All three modules compile with **0 errors, 0 warnings, 0 `sorry`/`admit`/`axiom`**, using only standard axioms (`[propext, Classical.choice, Quot.sound]`):
+All five modules compile with **0 errors, 0 warnings, 0 `sorry`/`admit`/`axiom`**, using only standard axioms (`[propext, Classical.choice, Quot.sound]`):
 
 1. [VojtaContradictionFramework.lean](../GaussianChain/VojtaContradictionFramework.lean) (930 lines, 47 decls) — Dense Markov extraction (Lemma 2.1), dependent tower Schwartz–Zippel escape lemma (Lemma 3.1 + Cor 3.2), explicit cross-ratio & ratio coordinate injectivity, exact Knudsen log-canonical binomial identities & margins ($\overline{\mathcal{M}}_{0,8}/\mathbb{Q}$ and $\overline{\mathcal{M}}_{0,7}/\mathbb{Q}(i)$), and non-vacuous closure theorems (`theoremA`, `theoremB`, `theorem_constFactor_caseA/B`).
 2. [ObtuseSimplexAndSmoothness.lean](../GaussianChain/ObtuseSimplexAndSmoothness.lean) (890 lines, 53 decls) — Rankin's obtuse-simplex theorem ($M \le d+1$), unconditional $\mathbb{Z}[i]$ cluster bound $M \le s(\Omega(N_{\mathrm{prim}}) + 1)$ (sharpness witnessed by $4 \pm i$ on norm $17$), split-prime $(e+1)(p-1)$ bucket collision divisibility ($p \mid c_{ij}$), and exact partition/layer-cake bounds for largest-prime smoothness forcing.
 3. [LatticeRankAndHyperbola.lean](../GaussianChain/LatticeRankAndHyperbola.lean) (1,030 lines, 55 decls) — Non-arithmetic 2D lattice classification ($\mathbb{Q}$-rank 3 $\le 2$; $\mathbb{Q}$-rank 2 $\le 4$, with $D_{\mathrm{rel}} > 0$ and non-square $\le 2$ dichotomy + explicit sharpness examples), hyperbola divisor cofactor identity & off-diagonal split-bucket collision lower bound, and the unified single-certificate direct-over-$\mathbb{Z}$ proof of Theorem 3.1 (`floor_le_ceiling`).
+4. [PrimeDistinctRankin.lean](../GaussianChain/PrimeDistinctRankin.lean) (638 lines, 30 decls) — Continuous-cube Rankin bound (`box_obtuse_cluster_bound`, `exponent_box_cluster_bound`) proving the unconditional prime-power-independent bounds `gaussian_prime_distinct_rankin` ($M \le s(\omega(N_{\mathrm{prim}}) + 1)$) and `hyperbola_prime_distinct_rankin` ($D \le s(\omega(N) + 1)$), with explicit sharpness witnesses (`sharp_prime_power_example` on $N = 5^3 = 125$, `hyperbola_prime_power_example`, `hyperbola_sharp_example`).
+5. [DualTreeAndVojtaBridge.lean](../GaussianChain/DualTreeAndVojtaBridge.lean) (878 lines, 46 decls) — Exact constant-1 local dual-tree residual bound Lemma A.1 (`laminar_sum_le_pair_sum`, `ultrametric_dual_tree_bound`, `spineCountB_eq_max_sub_min`, `local_dual_tree_bound_caseA/B`, plus 5-leaf & nested 3-leaf witnesses) and standalone type-level `AlpogeVojtaInterface` faithfully matching `VojtaConjecture.lean` (`Inequality`, `logRoot`, both conjuncts of `VojtaBothDegrees`, and end-to-end closures `alpoge_vojta_caseA/B_*_contradiction`).

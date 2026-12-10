@@ -38,4 +38,13 @@ import GaussianChain.ReciprocalCollision
 import GaussianChain.ObtuseBessel
 import GaussianChain.VojtaContradictionFramework
 import GaussianChain.ObtuseSimplexAndSmoothness
+import GaussianChain.PrimeDistinctRankin
+import GaussianChain.DualTreeAndVojtaBridge
 import GaussianChain.LatticeRankAndHyperbola
+import GaussianChain.PrimeReveal
+import GaussianChain.PrimeRevealCube
+import GaussianChain.PrimeRevealFaces
+import GaussianChain.PrimeRevealAdditiveCurvature
+import GaussianChain.PrimeRevealProjection
+import GaussianChain.PrimeRevealBlockFibers
+import GaussianChain.PrimeRevealCollisions

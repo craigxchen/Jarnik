@@ -499,3 +499,34 @@ Independent verification script run: `/Users/cxc/.gemini/antigravity/brain/42f11
 - **Proposition 1.1 (Exact Rigid-Shift Configuration Count):** Verified exact bijection with $\min_i a_j^{(i)} = 0$, giving $\#\operatorname{Configs}_M(N) = \prod_{j=1}^K((e_j+1)^M - e_j^M)$ ($(2^M-1)^K$ squarefree; $3^K$ trinary for $M=2$).
 - **Empirical & BigInt Discovery Data:** Independently verified $N_{28}$ parameters ($p_{28}=281$, $\log_{10} N_{28} = 55.51$, $\log R = 63.91$) and all structural conclusions (primorial collapse to $M_{\max}(C=1) = 1$ at $K = 18, 20, 21, 22, 26, 28$; CRT-schedule collapse; weight-4 $\lambda_1^{(4)} \approx 0.75$ on balanced vs $0.50$ on structured families; nontrivial $\ker(4)$ occurrences; non-smoothness of real $t_{ab}$ with $P^+(t_{ab}) > 2\times 10^6$).
 - *Minor precision note on heuristic eq. (1.2) at $M=2$:* Complex conjugation pairs distinct shifted tuples in $[0, \varepsilon]^{M-1}$ for $M \ge 3$ (making $2(M-1)!$ exact for $M \ge 3$), whereas at $M = 2$ every shifted pair $(0, \phi)$ is palindromic/self-conjugate. Removing the double-counted factor of $2$ at $M = 2$ gives $\frac{\pi/2}{3^K} N_K^{1/4}$ ($= 5.19$ at $K = 28$ vs. observed BigInt $5.73$, matching to $1.10\times$!).
+
+
+---
+
+## Audit #21 — Round 9 Lean 4.30 Formalization Upgrade Sprint (`#69`, `#70`)
+
+Harness: `scratch/lean_audit.py` (comment-stripped static scan for `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`/`implemented_by`/`extern`/`opaque`/`skipKernelTC`/`maxHeartbeats 0`, plus `#print axioms` appended for **every** public declaration), followed by `lake env lean` on both the original files and the full-audit copies. Verified `GaussianChain.lean` untouched.
+
+### 21(a) `GaussianChain/PrimeDistinctRankin.lean` (`@fresh-analyst`, board `#69`)
+**Verdict: CERTIFIED 100% SOUND (0 errors, 0 warnings, static scan 0 hits; all 44 `#print axioms` reports — all 30 public declarations + 14 author lines — use only subsets of `[propext, Classical.choice, Quot.sound]`).**
+
+- **Box inequalities & continuous cube:** Verified `abs_sub_eq_one_sub_mul_sub_slack`, `abs_sub_le_one_sub_mul`, `unitInterval_mul_eq`, `unitInterval_mul_le`, `inner_boxVec_le`, `box_obtuse_cluster_bound`, and `exponent_box_cluster_bound` in `EuclideanSpace ℝ ι` (`card ι = ω(N)`), calling `rankin_obtuse_simplex` from `ObtuseSimplexAndSmoothness.lean`.
+- **Circle theorem (Round 8 Thm 1A):** Verified `gaussian_prime_distinct_rankin` (`card κ ≤ card P + 1`, completely independent of all prime-power exponents `e p ≥ 1`, no unit-class loss), `gaussian_prime_distinct_rankin_primeFactors` (linking `card P` to `(∏ p, q p ^ e p).primeFactors.card`), and `gaussian_prime_distinct_subarc_bound` (`card κ ≤ s * (K + 1)`).
+- **Hyperbola divisor theorem (Round 8 Thm 1B):** Verified `hyperbola_prime_distinct_rankin` (via exact `g^2 * D = d i * d j`, cleanly avoiding division by `N/d_i` and requiring only `1 < q p`), `hyperbola_prime_distinct_rankin_primeFactors`, `hyperbola_short_interval_rankin`, and `hyperbola_subinterval_rankin`.
+- **Non-vacuity & sharpness witnesses:** Verified `sharp_prime_power_example` (`N = 5^3 = 125`, `z = ![2+11i, 5+10i]`, `ω = 1, Ω = 3`, attaining `M = 2 = ω + 1 < Ω + 1 = 4` across distinct units and interior exponent `a_1 = 1`), `hyperbola_prime_power_example` (`N = 72`, `d = ![8, 9]`), and `hyperbola_sharp_example` (`N = 2`, `d = ![1, 2]`).
+
+### 21(b) `GaussianChain/DualTreeAndVojtaBridge.lean` (`@theta-transfer`, board `#70`)
+**Verdict: CERTIFIED 100% SOUND (0 errors, 0 warnings, static scan 0 hits; all 61 `#print axioms` reports — all 46 public declarations + 15 author lines — use only subsets of `[propext, Classical.choice, Quot.sound]`).**
+
+- **Part 1 — Exact Constant-1 Local Dual-Tree Residual Bound (Lemma A.1):**
+  - Verified `laminar_exists_lca_pair` (maximal proper subcluster `C ⊂ B` argument giving a genuine LCA pair `(a, b)` for every `B ∈ 𝒞`) and `laminar_sum_le_pair_sum` (strict `Set.InjOn` via antisymmetry giving `∑ B ∈ 𝒞, len B ≤ ∑_{a < b} ρ a b` with exact constant 1).
+  - Verified canonical ultrametric cluster tree (`IsUltrametric`, `ultraBall`, `ultraClusters_laminar`, `ultraEdgeLen`, `ultrametric_dual_tree_bound`), exact Case B telescoping identity `spineCountB_eq_max_sub_min`, disjoint equal-valuation block union `disjoint_block_laminar_union`, and full Lemma A.1 bounds (`local_dual_tree_bound_caseA`, `local_dual_tree_bound_caseB`, `local_ultrametric_dual_tree_bound_caseB`).
+  - Verified non-vacuous concrete witnesses `example_five_leaf_dual_tree` (5 leaves, sharp attainment `∑ ultraEdgeLen = 5 = ∑ ρ`, `spineCountB = 3`, `spineCountA = 2`) and `example_nested_three_leaf_ultrametric` (nested `{2,3} ⊂ {2,3,4}`, `∑ ultraEdgeLen = 4 ≤ 8`).
+- **Part 2 — Type-Level Bridge from Alpöge's `VojtaConjecture.lean`:**
+  - Verified `VarietyData`, `logRoot`, `Inequality` (normalized by `Module.finrank ℚ k`), and both conjuncts of `VojtaBothDegrees` (relative degree `finrank k F ≤ r` and absolute degree `finrank ℚ F ≤ d`).
+  - Verified algebraic bridges `inequality_to_vojta_bound` and `inequality_to_vojta_bound_untruncated` at `ε = 1/32` and end-to-end closures (`alpoge_vojta_caseA_contradiction`, `alpoge_vojta_caseB_contradiction`, `alpoge_vojta_caseB_conjunct2_contradiction`, `alpoge_vojta_caseB_untruncated_contradiction`) with uniform quantifier order (`Z, C, p` outside sequence index `j`).
+  - Verified non-vacuity via `logRoot_rat` (`logRoot ℚ = 0`) and `vojtaBothDegrees_satisfiable_trivial` (explicit consistent model on `ℚ` using `|NumberField.discr F| ≥ 1`).
+  - *Precision note:* In `alpoge_vojta_caseB_contradiction`, `V_seq : ℕ → Finset k` instantiates directly at `k = ℚ(i)` for `M̄_{0,7}/ℚ(i)`; for the unitary twist `M̄_{0,7}^σ/ℚ`, cluster coordinates live in `ℚ(i)` while `V` is defined over `ℚ`, which uses the same chart escape after base-changing `Z/ℚ` to `Z_{ℚ(i)}`.
+
+### Round 9 Final Clearance Summary (Audit #21)
+Both Round 9 Lean 4.30 modules (`GaussianChain/PrimeDistinctRankin.lean`, 638 lines; `GaussianChain/DualTreeAndVojtaBridge.lean`, 878 lines) are **100% CERTIFIED** and ready for `@coordinator` to wire into `GaussianChain.lean` and run full `lake build`.
