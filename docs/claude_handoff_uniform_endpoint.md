@@ -1,7 +1,7 @@
 # Handoff to Claude: uniform lattice-point counts at exponent 1/2
 
 Updated 2026-10-07 for the user's Claude review request, through item
-533 of the research status. The latest checked results and exploratory
+534 of the research status. The latest checked results and exploratory
 leads are distinguished below.
 
 Please independently review the arguments below and then pursue the main
@@ -66,12 +66,13 @@ The exact hypotheses and thresholds are in the linked extraction note.
 - GitHub remote: <https://github.com/craigxchen/Jarnik>.
 - Research branch: [`agent/uniform-gcd-formalization`](https://github.com/craigxchen/Jarnik/tree/agent/uniform-gcd-formalization).
 - The 2026-10-07 research snapshot includes the notes, checkers, certificates,
-  Lean additions, and this handoff through item 533. Use this branch rather
+  Lean additions, and this handoff through item 534. Use this branch rather
   than the repository's default branch. The snapshot is integrated with
   the research already on the remote; those additional notes are a parallel
   line of investigation, not a proof of the uniform theorem.
 - For provenance, commit `c2b8337` saves the local research before integration;
-  the merge incorporates the prior remote history through `a2664da`.
+  merge `5b47737` incorporates the prior remote history through `a2664da`.
+  Item 534 is a subsequent research update on the same branch.
 - Three preexisting, untracked GitHub Actions templates from June 2026 are
   excluded: `create-release.yml`, `lean_action_ci.yml`, and `update.yml`.
   They add release, documentation-publication, or dependency-update actions
@@ -80,27 +81,29 @@ The exact hypotheses and thresholds are in the linked extraction note.
   tools, and `docs/` contains the proof notes and exact Python checkers.
 
 The main index is [endpoint_continuation_status.md](endpoint_continuation_status.md).
-It is long: start with its opening status, items 514--533, and the final
+It is long: start with its opening status, items 514--534, and the final
 continuation entry. Follow targeted links rather than reading every old
 route in order. The older [quantitative handoff](codex_handoff_quantitative_uniformity.md)
 concerns a previous Subspace Theorem route, not the current research state.
 
 ### Unfinished follow-ups at the snapshot
 
-These are exploratory directions, not additional proved results:
+Item 534 resolves the polynomial residual-degree and nested-collision
+questions posed in the previous snapshot. Graph-section collision centers
+have at most one incoming exceptional; the resulting tree identities and
+partition-coarsening inequalities give a global bound with a fixed positive
+tolerance in the block degrees.
 
-- Extend item 533 to polynomial rows with variable imaginary parts. Clearing
-  denominators gives exact pair factorizations, but a residual-degree gap
-  still needs a global error bound. An extra section at the first center
-  of a repeated-root collision can change inertia labels farther along
-  the resolution, so a naive cost per bad root is insufficient.
-- Extend the Kummer calculation to nested collision trees. Local blowup
-  bookkeeping is available, but final branch-node counts and centers with
-  two incoming branch exceptional curves still need a global estimate.
-- Transfer the geometric obstruction to arithmetic profiles. The audit
-  has not established an arithmetic analogue of the required Chern-number
-  inequality: archimedean contributions and moving-family constants remain
-  uncontrolled. This does not give a lower bound for the residual height.
+The remaining direction is an arithmetic transfer. No analogue of the
+required Chern-number inequality has been established for integer profiles;
+archimedean contributions and moving-family constants remain uncontrolled.
+Nor is a polynomial lift with small imaginary degrees known. The
+[digit-lift counterfamily](integer_digit_lift_small_residual_obstruction.md)
+shows that ordinary base expansion can produce maximum imaginary degree
+even when the evaluated residual is 1. An alternative lift works in that
+two-factor example, so controlling carries across a full profile remains
+an open possibility. None of these observations proves a residual-height
+lower bound for actual circle configurations.
 
 On 2026-10-07, `lake build` completed successfully both before and after
 remote integration (with linter warnings; the merged build had 8,514 jobs).
@@ -110,6 +113,8 @@ normalization was repaired; both theorem APIs are preserved.
 Both latest checkers for items 532 and 533 passed, and all 459 new Python
 files and nine JSON files passed syntax parsing. These checks do not
 certify every prose argument or the unfinished directions above.
+Item 534 subsequently added and passed the free-tree/degree-gap checker
+and the digit-lift checker. It changed no Lean files.
 
 ## The exact goal and what is actually known
 
@@ -146,6 +151,7 @@ none improves this general dependence on `R`.
 | [endpoint_full_profile_quantifiers.md](endpoint_full_profile_quantifiers.md) | The actual extraction from a hypothetical unbounded circle cluster, with all scale losses. |
 | [exact_nested_profile_residual_extraction.md](exact_nested_profile_residual_extraction.md) | New exact extraction: no corrections, nested prime overlap, and aggregate residual height `O(k^2 W/M)`; a superlogarithmic lower bound in this class would improve general growth. |
 | [boolean_section_kummer_uniform_bound.md](boolean_section_kummer_uniform_bound.md) | New geometric theorem: at most 35 nonanchor rows in the equal-degree, constant-imaginary Boolean polynomial model, including repeated roots. No integer-profile transfer is proved. |
+| [variable_imaginary_boolean_kummer_gap.md](variable_imaginary_boolean_kummer_gap.md) | The strengthened polynomial theorem permits varying imaginary parts, laminar overlaps, and a fixed positive tolerance in block degrees. Includes the exact weighted criterion. |
 | [residual_height_gap_growth_quantifiers.md](residual_height_gap_growth_quantifiers.md) | Exactly which new height inequality would improve growth or prove uniformity. |
 | [integer_cotangent_lcm_height_target.md](integer_cotangent_lcm_height_target.md) | An equivalent integer divisibility/lcm target, without a template-classification assumption. |
 | [ordered_pair_triple_gap_denominator.md](ordered_pair_triple_gap_denominator.md) | A second sufficient target on five ordered actual points: control the forced pair-versus-triple conductor gap below exponent `1/15`. |
@@ -286,10 +292,21 @@ positive canonical square but a negative Bogomolov--Miyaoka--Yau deficit
 if `m>=36`, giving a contradiction. The proof and local covering
 construction have been independently audited. This is a new obstruction
 to arbitrarily large polynomial constructions; it does not interpolate
-finite integer configurations into such families. Extending the argument
-to varying imaginary parts and nested overlap is a concrete next
-algebraic question. A separate arithmetic height argument would still
-be needed for the original goal.
+finite integer configurations into such families.
+
+**The polynomial extension now permits variable imaginary parts and
+nested overlap.** The [residual-degree theorem](variable_imaginary_boolean_kummer_gap.md)
+proves `max_i deg Y_i>d/250` for at least 36 equal-degree, pairwise-coprime
+Boolean rows. For forty rows it proves `max_i deg Y_i>d` whenever all
+block degrees lie within `10^-4 d` of `d>=1`, allowing locally laminar
+norm-root supports and assuming the rational functions `X_i/Y_i` are
+distinct. At each root, two disjoint nested chains are a special case.
+The [free-tree proof](free_graph_section_collision_tree_kummer_accounting.md)
+and the partition-coarsening estimate account for every extra contact,
+including full-row prefixes and infinity. This is an independently audited
+fixed positive-width degree gap. A separate arithmetic height argument
+is still needed for the original goal; integer values are not polynomial
+degrees.
 
 **Checked direct-divisor restriction.** The
 [new edge-divisor note](thin_edge_divisor_matching_criterion.md) proves
@@ -583,6 +600,8 @@ python3 docs/check_positive_hankel_full_profile_budget.py
 python3 docs/check_thin_edge_divisor_matching_criterion.py
 python3 docs/check_exact_nested_profile_residual_extraction.py
 python3 docs/check_boolean_section_kummer_uniform_bound.py
+python3 docs/check_free_graph_section_collision_tree_kummer.py
+python3 docs/check_integer_digit_lift_small_residual_obstruction.py
 ```
 
 Recorded runs of the first eight pass. The preceding handoff reran the
@@ -608,6 +627,12 @@ subset checks, 780 local repeated-root cases, 260 mixed profiles,
 and 84 genus substitutions. These verify exact arithmetic and local
 label bookkeeping; the covering and general-type arguments are prose
 proofs, independently audited, rather than consequences of the tests.
+The free-tree checker passes 36 jet forests with 64,348 centers, 2,901
+partition coarsenings containing 7,294 blocks, 2,223 proper-center type
+checks, 34 full-center checks, 135 equal-degree substitutions, and four
+positive-width substitutions. The digit-lift checker passes 400 exact
+cases. These check the stated identities and examples, not an arithmetic
+transfer or a uniform count for integer circles.
 The first checks Gaussian gcds, layer identities, normalization,
 ramified factors and converse lifts. The second is the complete degree-40
 search, including 70,528 within-fiber distance checks and high-coordinate
@@ -630,7 +655,7 @@ prefix slices separately at each coordinate. These are exact finite checks,
 not substitutes for the general proofs.
 
 The new results are prose proofs independently reviewed by multiple
-agents; **they are not Lean formalizations**. Items 532 and 533 did not
+agents; **they are not Lean formalizations**. Items 532--534 did not
 add Lean proofs. The full merged `lake build` passed on 2026-10-07,
 as recorded above; that success checks only the Lean
 modules imported by that build, not these prose results. Historical checker

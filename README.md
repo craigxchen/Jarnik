@@ -22,7 +22,7 @@ This remains open in this repository.
 Start with the [Claude review handoff](docs/claude_handoff_uniform_endpoint.md)
 for the exact goal, proved claims, unproved inputs, and checker commands.
 The [continuation status](docs/endpoint_continuation_status.md) records the
-research through item 533. These notes and checkers are committed on
+research through item 534. These notes and checkers are committed on
 `agent/uniform-gcd-formalization`.
 
 The strongest current general prose estimate has leading constant `1+epsilon`
@@ -36,6 +36,10 @@ product templates, an
 [exact nested-profile extraction with an aggregate residual-height budget](docs/exact_nested_profile_residual_extraction.md),
 and a [uniform bound of 35 nonanchor rows in the full Boolean polynomial model](docs/boolean_section_kummer_uniform_bound.md).
 The last result allows repeated roots under its stated coprimality hypotheses.
+A [polynomial residual-degree extension](docs/variable_imaginary_boolean_kummer_gap.md)
+also permits laminar root overlaps and varying imaginary parts: for forty
+distinct row functions with block degrees within `1e-4` of `d>=1`, some
+imaginary polynomial has degree greater than `d`.
 No transfer of that polynomial obstruction to arbitrary Gaussian integer
 configurations has been proved. The circle-side reductions, family
 classifications, and Kummer argument remain prose proofs; finite checkers
@@ -98,6 +102,25 @@ The new program is to combine:
    `exp(2 i theta_j) = pi_j / conjugate(pi_j)`.
 
 The intended contradiction is that high concentration forces either a heavy prime block, which can be descended, or a bounded-rank approximate relation that becomes an impossible exact multiplicative relation by Gaussian unique factorization.
+
+## Nov–Dec 2026 Research & Lean 4.30 Additions
+
+Start with the [Nov–Dec 2026 research summary](docs/swarm_research_summary_2026_11.md)
+and [referee audit log](docs/referee_audit_log.md) (Audits #1–#20) for the full
+index of newly proved unconditional theorems, conditional uniformity bridges,
+obstructions, and Lean 4.30 formalizations:
+
+- **Unconditional bounds on `Z^2` and short-interval divisors:**
+  - Squarefree `R^2` constant improved from `1` to `2/3` (`(E+1)/(E+2)` for `max e_p <= E`) in [fresh_audit_and_new_routes.md](docs/fresh_audit_and_new_routes.md).
+  - Prime-distinct Rankin bound `M(N; C) <= (floor(C) + 1) * (omega(N_prim) + 1)` (independent of all prime powers `e_p`) and the identical hyperbola divisor bound `D_N(X, C X N^(-1/4)) <= (floor(C) + 1) * (omega(N) + 1)` in [novel_attack_unitary_vojta_torelli.md](docs/novel_attack_unitary_vojta_torelli.md) and [novel_attack_l1_span_and_smooth_rigidity.md](docs/novel_attack_l1_span_and_smooth_rigidity.md), combining with largest-prime smoothness forcing ([zi_growing_dim_and_squarefree_frontier.md](docs/zi_growing_dim_and_squarefree_frontier.md)) into a two-sided smoothness squeeze.
+  - Unconditional uniform-in-discriminant bound `(pi/2 + epsilon) log R / log log R` across all negative discriminants `D < 0`, class numbers `h(D)`, conductors `f`, and great circles in `Z^d` via spike-free Weil–Poitou optimization ([alternative_lattices_analysis.md](docs/alternative_lattices_analysis.md), [weil_sharpening_and_extremal_hunt.md](docs/weil_sharpening_and_extremal_hunt.md)), plus squarefree hyperbola and uniform real-quadratic bounds ([hyperbola_divisors_and_multiprime_barriers.md](docs/hyperbola_divisors_and_multiprime_barriers.md)).
+- **Conditional uniformity bridges (`M(C) = O_C(1)`):**
+  - Standard qualitative (and untruncated / constant-factor) Vojta's conjecture on the single fixed 4-fold `Mbar_{0,7}^sigma / Q` (or `Mbar_{0,7} / Q(i)`, or 5-fold `Mbar_{0,8} / Q`)—with the proper exceptional-set caveat `Z` completely eliminated via a 5-line Schwartz–Zippel escape lemma—implies `M(C) = O_C(1)` for `Z^2` ([vojta_contradiction_framework_zi.md](docs/vojta_contradiction_framework_zi.md), [zi_untruncated_vojta_and_superlog_attacks.md](docs/zi_untruncated_vojta_and_superlog_attacks.md)).
+  - Exact type-level bridge audit of Levent Alpöge's Dec 7, 2026 `statements_only.tar.gz` (`VojtaConjecture.Statement` and `BogomolovMiyaokaYau.Statement`, noting their current `:= sorry` statements-only status) in [alpoge_vojta_bmy_bridge_2026_12.md](docs/alpoge_vojta_bmy_bridge_2026_12.md).
+- **New Lean 4.30 formalizations (imported by `GaussianChain.lean`, 0 errors/warnings, 0 `sorry`, standard axioms only):**
+  - `GaussianChain/VojtaContradictionFramework.lean` (dense Markov extraction, tower Schwartz–Zippel escape, exact Knudsen margins, non-vacuous Vojta closure theorems).
+  - `GaussianChain/ObtuseSimplexAndSmoothness.lean` (Rankin's obtuse-simplex theorem, `M <= s(Omega(N_prim) + 1)`, split-prime bucket divisibility, largest-prime partition inequalities).
+  - `GaussianChain/LatticeRankAndHyperbola.lean` (non-arithmetic 2D lattice `Q`-rank 2/3 classification, hyperbola off-diagonal split-bucket bound, direct-over-`Z` proof of the univariate congruence-lattice obstruction).
 
 ## Historical research files
 

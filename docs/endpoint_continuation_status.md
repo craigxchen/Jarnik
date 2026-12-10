@@ -31,6 +31,14 @@ but distinct blocks and their conjugates must be coprime. A double
 Kummer cover and Bogomolov--Miyaoka--Yau prove the bound. No transfer
 from arbitrary integer profiles to these polynomial families is known.
 
+Item 534 extends this obstruction to variable imaginary polynomials and
+laminar overlaps. For forty distinct row functions, block degrees within
+`10^-4` of a common `d>=1` force some imaginary polynomial to have degree
+greater than d. A free collision-tree calculation controls all repeated
+depths and additional intersections, including infinity. This is a
+polynomial degree theorem, not an arithmetic residual-height bound; the
+general dependence on R is unchanged.
+
 Item 499 closes the algebraic-offset escape for fixed Pisot norm paths
 in a cubic field of signature `(1,1)`. A Subspace Theorem gcd estimate
 retains the primitive radius, and a finite-contact argument handles
@@ -13950,7 +13958,61 @@ profile; see [the exact affine-kernel audit](four_point_bonus_counterexample.md)
     [the Kummer-cover theorem](boolean_section_kummer_uniform_bound.md)
     and [its checker](check_boolean_section_kummer_uniform_bound.py).
 
-Items 30--533 are also prose results and finite audits. The uniform theorem and a
+534. **A polynomial degree gap tolerates nested overlap and varying imaginary parts.**
+    For graphs of global sections of one line bundle, every collision
+    blowup lies on at most one earlier exceptional curve. The older
+    exceptional meets the new one at the infinite tangent direction,
+    whereas every section has a finite slope. Consequently the
+    exceptional inertia and branch-node counts telescope along a free
+    collision tree, even with arbitrary branching and full-row prefixes.
+
+    For m>=7, section degree E on P^1, and collision-center sizes r_v,
+    the smooth double Kummer cover satisfies
+    `K4 >= 32-8m-3mE+sum_v(3r_v-5)` and
+    `Def4 <= 16-4m+3mE+sum_v(9-2r_v)`, where
+    `K4=4K_X^2/2^(m-1)` and `Def4=4(3c2-K_X^2)/2^(m-1)`.
+    Full-row centers are unbranched and obey the same inequalities.
+
+    Now let `P_i=K_i product_(T contains i)H_T=X_i+iY_i`, with
+    nonzero Y_i and distinct rational functions X_i/Y_i. At each root,
+    require the supports of the norm blocks to be laminar: any two
+    are nested or disjoint. This includes the two-chain structure of
+    the exact extraction's polynomial analogue. Clearing all Y_i
+    denominators gives polynomial graph sections U_i. Their actual
+    collision partitions coarsen the prescribed core partitions.
+    Merging core clusters only improves the two weighted estimates;
+    a wholly new cluster costs at most five times its extra pair
+    contact. All additional contacts, including infinity, total
+    `Q=sum_(i<j)(E-deg G_ij)`.
+
+    The resulting weighted-degree criterion proves
+    `max_i deg Y_i > d/250` for m>=36 equal-degree, pairwise-coprime
+    blocks and conjugates. More relevant to a limiting argument,
+    at m=40 it proves `max_i deg Y_i>d` whenever
+    `|deg H_T/d-1|<=10^-4`, d>=1, with laminar overlap allowed.
+    This is a fixed positive-width neighborhood, not just exact
+    degree balance. Positive K4 gives general type by Riemann--Roch;
+    negative Def4 then contradicts Bogomolov--Miyaoka--Yau.
+
+    Root derived the tree bounds and partition-coarsening estimate;
+    Sol independently derived them and wrote the weighted criterion;
+    Luna checked the geometric resolution and built an exact checker.
+    Astra independently audited the full proof. The checker passes
+    36 jet forests containing 64,348 centers, 2,901 coarsenings,
+    135 equal-degree gap cases, and four positive-width cases.
+
+    The integer transfer is still absent. An explicit primitive,
+    norm-coprime two-factor family has imaginary product 1, while
+    its ordinary digit-polynomial lift has maximum imaginary degree.
+    An alternative lift succeeds for that family, so the example
+    identifies a missing simultaneous carry-control argument rather
+    than refuting every possible lift or the lattice-point goal.
+    See [the free-tree proof](free_graph_section_collision_tree_kummer_accounting.md),
+    [the degree-gap theorem](variable_imaginary_boolean_kummer_gap.md),
+    [their checker](check_free_graph_section_collision_tree_kummer.py),
+    and [the digit-lift counterfamily](integer_digit_lift_small_residual_obstruction.md).
+
+Items 30--534 are also prose results and finite audits. The uniform theorem and a
 fixed positive exponent of residue growth for the extracted profiles
 remain unproved; the full objective remains active.
 
@@ -18055,3 +18117,58 @@ files were changed, no Lean build was rerun, and no staging or commit was
 performed. The strongest general prose bound remains
 `(1+epsilon) log R/loglog R`. The uniform bound in the original goal
 remains unproved and active.
+
+### Continuation, 2026-10-07: a robust polynomial degree gap (534)
+
+The previous turn made concrete repository progress: it preserved all
+local research, merged 95 remote commits without discarding either history,
+repaired the shared chord-ratio proof, and pushed the verified merge
+5b47737. The full merged Lean build and standalone chord-ratio check
+passed. That repository work did not improve the general growth bound.
+
+This resumed turn resolved the two geometric questions left after item
+533. Root noticed that collision centers of graph sections are free,
+so a center with two incoming exceptional curves cannot occur. Luna
+checked the local charts and inertia labels. Root derived a telescoping
+branch-node identity and parity-independent bounds for the canonical
+square and Chern deficit; Sol independently recovered the same formulas.
+The bounds remain valid through full-row unbranched prefixes for m>=7.
+
+Root then replaced a fragile charge per bad root by a comparison of
+partitions at every contact depth. Actual contact partitions coarsen
+the laminar core partitions. Merging core clusters improves both
+weighted bounds, while a new cluster is charged to an extra pair contact.
+This handles deep root multiplicities without assuming that an early
+inertia change has only a bounded downstream effect. Sol wrote the
+weighted-degree theorem, including all contacts at infinity.
+
+The resulting polynomial statement has a genuine fixed positive width:
+forty distinct row functions with locally laminar norm-root supports and
+block degrees within 10^-4 of d>=1 cannot all have imaginary degrees
+at most d. The equal-degree, coprime model already forces an imaginary
+degree greater than d/250 at m>=36. Root checked the constants and
+made the all-m inequalities explicit. Astra independently audited the
+entire geometric and profile argument, including grouping to forty rows.
+A minor d>0 versus d>=1 mismatch was corrected before final validation.
+
+Luna's checker, extended by root for the degree constants, passes 36
+jet forests containing 64,348 centers, 2,901 coarsenings containing
+7,294 blocks, 2,223 proper-center local tests, 34 full-center tests,
+135 equal-degree cases, and four positive-width cases. These check
+algebra and finite label configurations; the covering construction,
+general-type argument, and general theorem remain audited prose proofs.
+
+Astra also found a precise obstruction to the simplest arithmetic
+transfer. Two primitive Gaussian factors with coprime norms and balanced
+logarithmic size have imaginary product 1, yet ordinary digit lifting
+produces the maximum possible imaginary degree. An alternative lift
+does preserve the residual for this family, so the example points to
+simultaneous carry control as an additional requirement. Its exact
+checker passes 400 cases. No interpolation or arithmetic height theorem
+has been assumed.
+
+The current status and Claude handoff now include these results. No Lean
+files changed in this continuation. The strongest general prose bound
+remains `(1+epsilon) log R/loglog R`; no improvement in its growth order
+and no radius-independent lattice-point bound has been proved. The
+full objective remains active.

@@ -6,6 +6,11 @@ points on an arbitrary circle: actual Gaussian blocks are integers, and an
 integer profile need not interpolate to the constant-imaginary polynomial
 family assumed here.
 
+The later [polynomial residual-degree theorem](variable_imaginary_boolean_kummer_gap.md)
+extends the method to variable imaginary polynomials and locally laminar
+overlap, and tolerates a fixed positive error in the block degrees. It still
+does not transfer the obstruction to arbitrary integer profiles.
+
 The geometric input is the Bogomolov–Miyaoka–Yau inequality for smooth
 complex projective surfaces of general type. The section-arrangement setting
 is described in [Urzúa, *Arrangements of rational sections over curves and the
