@@ -2,7 +2,7 @@ import Mathlib
 import GaussianChain.VojtaContradictionFramework
 
 /-!
-# Local Dual-Tree Residual Bound (Lemma A.1) and Alpöge `VojtaConjecture` Bridge
+# Local Dual-Tree Residual Bound (Lemma A.1) and OpenAI `TruncatedVojta` Bridge
 
 This file formalizes the two remaining formal bridges of our Vojta contradiction framework on
 `M̄_{0, M}`:
@@ -26,21 +26,24 @@ This file formalizes the two remaining formal bridges of our Vojta contradiction
 * Concrete non-vacuous witness (`example_five_leaf_dual_tree`) verifying exact spine and residual
   bounds on a 5-leaf nested configuration.
 
-## Part 2: Exact Type-Level Bridge from Alpöge's `VojtaConjecture.lean` (`Inequality` / `VojtaBothDegrees`)
-* Standalone interface `AlpogeVojtaInterface` faithfully matching lines 182–186 and 322–360 of
-  Alpöge's December 2026 `VojtaConjecture.lean` (`Inequality` normalized by `Module.finrank ℚ k`,
-  `logRoot F`, and both conjuncts of `VojtaBothDegrees`).
+## Part 2: Exact Type-Level Bridge from OpenAI's `OAI.NumberTheory.Vojta.truncated_height_inequality`
+* Standalone interface `OpenAIVojtaInterface` faithfully matching lines 183–291 of
+  `github.com/openai/math` (`lean/ComparatorChallenges/TruncatedVojta.lean`, Dec 11, 2026, Family 383):
+  absolute logarithmic Weil heights `Weil (logCanonicalBundle D) h_KD` and `Weil A h_A`,
+  `normalizedLogDiscriminant F`, truncated counting function `count M D P`, and
+  `TruncatedHeightInequality` (`h_KD x ≤ normalizedLogDiscriminant F + count M D P + ε * h_A x + C`).
 * `inequality_to_vojta_bound` and `inequality_to_vojta_bound_untruncated`: Algebraic reduction from
-  Alpöge's `Inequality` at `F = k`, `ε = 1 / 32`, `A ≈ K + D` to the exact `hvojta` hypothesis of
+  OpenAI's `TruncatedHeightInequality` at `F = K`, `r = 1`, `ε = 1 / 32`, `A = logCanonicalBundle D`
+  (or any big `A` with `h_A ≤ h_KD + C_h`) to the exact `hvojta` hypothesis of
   `VojtaContradictionFramework.theoremA` and `theoremB` (covering both truncated `N^{(1)}` and
   untruncated `N`).
-* `alpoge_vojta_caseA_contradiction`, `alpoge_vojta_caseB_contradiction`,
-  `alpoge_vojta_caseB_conjunct2_contradiction`, and `alpoge_vojta_caseB_untruncated_contradiction`:
-  End-to-end closures deriving `False` from `VojtaBothDegrees` + unbounded clusters `M_n → ∞` +
-  extracted height/counting bounds (covering `M̄_{0,8}/ℚ`, `M̄_{0,7}/ℚ(i)`, and the unitary
-  quadratic twist `M̄_{0,7}^σ/ℚ`).
-* Concrete non-vacuity checks (`logRoot_rat`, `vojtaBothDegrees_satisfiable_trivial`) confirming
-  the interface is consistent and satisfiable without hidden contradictions.
+* `openai_vojta_caseA_contradiction`, `openai_vojta_caseB_contradiction`, and
+  `openai_vojta_caseB_untruncated_contradiction`: End-to-end closures deriving `False` from
+  `TruncatedHeightInequality` + unbounded clusters `M_n → ∞` + extracted height/counting bounds
+  (covering `M̄_{0,8}/ℚ`, `M̄_{0,7}/ℚ(i)`, and the unitary quadratic twist `M̄_{0,7}^σ/ℚ`).
+* Concrete non-vacuity checks (`normalizedLogDiscriminant_rat`,
+  `truncatedHeightInequality_satisfiable_trivial`) confirming the interface is consistent and
+  satisfiable without hidden contradictions.
 
 ## Scope & Verification
 Zero `sorry`, zero `admit`, zero custom `axiom`. Every theorem relies strictly on Lean's standard
@@ -545,135 +548,108 @@ theorem example_nested_three_leaf_ultrametric :
 
 end LocalLemmaA1
 
-/-! ## Part 2: Exact Type-Level Bridge from Alpöge's `VojtaConjecture.lean` -/
+/-! ## Part 2: Exact Type-Level Bridge from OpenAI's `TruncatedVojta.lean` -/
 
-namespace AlpogeVojtaInterface
+namespace OpenAIVojtaInterface
 
-/-- Standalone interface faithfully mirroring the scheme/divisor/local-height types of Alpöge's
-December 2026 `VojtaConjecture.lean` (lines 99–108, 182–186, 322–360). -/
-structure VarietyData (k : Type) [Field k] (Place : Type) where
-  Point : (F : Type) → [Field F] → [Algebra k F] → Type
+/-- Standalone interface faithfully mirroring the scheme, divisor, line-bundle, counting-model,
+and absolute Weil-height types of `OAI.NumberTheory.Vojta` in `github.com/openai/math`
+(`lean/ComparatorChallenges/TruncatedVojta.lean`, lines 183–291, Dec 11, 2026, Family 383). -/
+structure VarietyData (K : Type) [Field K] [NumberField K] where
+  AlgPt : Type
+  Pt : (F : Type) → [Field F] → [NumberField F] → [Algebra K F] → Type
+  Extends : ∀ {F : Type} [Field F] [NumberField F] [Algebra K F], AlgPt → Pt F → Prop
   Closed : Type
   IsProper : Closed → Prop
-  MemClosed : ∀ {F : Type} [Field F] [Algebra k F], Point F → Closed → Prop
   Divisor : Type
-  IsCanonical : Divisor → Prop
-  IsNormalCrossings : Divisor → Prop
-  IsBig : Divisor → Prop
-  LocalHeight : Divisor → Type
-  height : ∀ {D : Divisor}, LocalHeight D → ∀ {F : Type} [Field F] [Algebra k F], Point F → ℝ
-  truncatedCount : ∀ {D : Divisor}, LocalHeight D →
-    ∀ {F : Type} [Field F] [Algebra k F], Point F → Finset Place → ℝ
+  HasNormalCrossings : Divisor → Prop
+  ContainsSupport : Divisor → Closed → Prop
+  MemClosed : AlgPt → Closed → Prop
+  LineBundle : Type
+  logCanonicalBundle : Divisor → LineBundle
+  IsBig : LineBundle → Prop
+  CountingModel : Type
+  count : CountingModel → Divisor →
+    ∀ {F : Type} [Field F] [NumberField F] [Algebra K F], Pt F → ℝ
+  Weil : LineBundle → (AlgPt → ℝ) → Prop
 
-/-- Normalized root-discriminant term `log |discr F| / [F : ℚ]`, matching `logRoot F` in
-Alpöge's `VojtaConjecture.lean`. -/
-noncomputable def logRoot (F : Type) [Field F] [NumberField F] : ℝ :=
+/-- Normalized logarithmic root discriminant `log |discr F| / [F : ℚ]`, matching
+`OAI.NumberTheory.Vojta.normalizedLogDiscriminant` verbatim (`TruncatedVojta.lean`, line 183). -/
+noncomputable def normalizedLogDiscriminant (F : Type) [Field F] [NumberField F] : ℝ :=
   Real.log |(NumberField.discr F : ℝ)| / (Module.finrank ℚ F : ℝ)
 
-/-- Concrete check: over `ℚ`, `discr ℚ = 1` so `logRoot ℚ = 0`. -/
-theorem logRoot_rat : logRoot ℚ = 0 := by
-  unfold logRoot
+/-- Concrete check: over `ℚ`, `discr ℚ = 1` so `normalizedLogDiscriminant ℚ = 0`. -/
+theorem normalizedLogDiscriminant_rat : normalizedLogDiscriminant ℚ = 0 := by
+  unfold normalizedLogDiscriminant
   simp [NumberField.discr]
 
-/-- Exact match of `Inequality` in Alpöge's `VojtaConjecture.lean` (lines 322–325), normalized by
-`Module.finrank ℚ k` (so total normalization of `LocalHeight.height` is `[F : k] * [k : ℚ] = [F : ℚ]`). -/
-def Inequality {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) {K D A : V.Divisor}
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (ε : ℝ)
-    {F : Type} [Field F] [NumberField F] [Algebra k F]
-    (P : V.Point F) (err : ℝ) : Prop :=
-  V.height lK P / (Module.finrank ℚ k : ℝ) + V.height lD P / (Module.finrank ℚ k : ℝ) ≤
-    V.truncatedCount lD P S / (Module.finrank ℚ k : ℝ) +
-      ε * (V.height lA P / (Module.finrank ℚ k : ℝ)) + err
+/-- Exact match of `OAI.NumberTheory.Vojta.truncated_height_inequality`
+(`TruncatedVojta.lean`, lines 281–291): for any normal-crossings boundary `D`, big line bundle `A`,
+counting model `M`, degree bound `r ≥ 1`, and `ε > 0`, there exists a proper closed set `Z ⊇ D`
+such that for all absolute Weil heights `h_KD` (for `K_X + D`) and `h_A` (for `A`), there is a
+constant `C` with
+`h_KD x ≤ normalizedLogDiscriminant F + count M D P + ε * h_A x + C`
+for every algebraic point `x ∉ Z` with field of definition `F` satisfying `[F : K] ≤ r`. -/
+def TruncatedHeightInequality {K : Type} [Field K] [NumberField K]
+    (V : VarietyData K) : Prop :=
+  ∀ (D : V.Divisor) (_ : V.HasNormalCrossings D)
+    (A : V.LineBundle) (_ : V.IsBig A)
+    (M : V.CountingModel) (r : ℕ) (_ : 1 ≤ r) (ε : ℝ) (_ : 0 < ε),
+    ∃ Z : V.Closed, V.IsProper Z ∧ V.ContainsSupport D Z ∧
+      ∀ (h_KD h_A : V.AlgPt → ℝ),
+        V.Weil (V.logCanonicalBundle D) h_KD → V.Weil A h_A →
+        ∃ C : ℝ, ∀ (x : V.AlgPt) (F : Type) [Field F] [NumberField F] [Algebra K F]
+          (P : V.Pt F), V.Extends x P →
+          ¬ V.MemClosed x Z → Module.finrank K F ≤ r →
+          h_KD x ≤ normalizedLogDiscriminant F + V.count M D P + ε * h_A x + C
 
-/-- Exact match of both conjuncts of `VojtaBothDegrees` in Alpöge's `VojtaConjecture.lean`
-(lines 347–359) for a fixed variety `V` and divisors `K, D, A`:
-1. **Conjunct 1 (bounded relative degree `finrank k F ≤ r`):** `err = logRoot F + C`.
-2. **Conjunct 2 (bounded absolute degree `finrank ℚ F ≤ d`):** `err = logRoot F + C`.
-Both conjuncts yield the exact qualitative Vojta inequality for `k`-rational points (`F = k`). -/
-def VojtaBothDegrees {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) (K D A : V.Divisor) : Prop :=
-  (∀ (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-      (S : Finset Place) (ε : ℝ), 0 < ε → ∀ (r : ℕ), 1 ≤ r →
-      ∃ (Z : V.Closed) (C : ℝ), V.IsProper Z ∧
-        ∀ (F : Type) [Field F] [NumberField F] [Algebra k F],
-          Module.finrank k F ≤ r →
-          ∀ (P : V.Point F), ¬ V.MemClosed P Z →
-            Inequality V lK lD lA S ε P (logRoot F + C)) ∧
-  (∀ (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-      (S : Finset Place) (ε : ℝ), 0 < ε → ∀ (d : ℕ), Module.finrank ℚ k ≤ d →
-      ∃ (Z : V.Closed) (C : ℝ), V.IsProper Z ∧
-        ∀ (F : Type) [Field F] [NumberField F] [Algebra k F],
-          Module.finrank ℚ F ≤ d →
-          ∀ (P : V.Point F), ¬ V.MemClosed P Z →
-            Inequality V lK lD lA S ε P (logRoot F + C))
-
-/-- Normalized log-canonical height `h_{K+D}(P)` from `LocalHeight` data. -/
-noncomputable def normLogCanonHeight {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) {K D : V.Divisor}
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (P : V.Point k) : ℝ :=
-  V.height lK P / (Module.finrank ℚ k : ℝ) + V.height lD P / (Module.finrank ℚ k : ℝ)
-
-/-- Normalized truncated counting function `N^{(1)}(D, P)` outside `S`. -/
-noncomputable def normTruncCount {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) {D : V.Divisor}
-    (lD : V.LocalHeight D) (S : Finset Place) (P : V.Point k) : ℝ :=
-  V.truncatedCount lD P S / (Module.finrank ℚ k : ℝ)
-
-/-- **Algebraic Normalization Bridge (Truncated).** When `F = k`, `ε = 1 / 32`, and `lA`
-represents `K + D` up to an additive height-comparison constant `C_h`
-(`h_A(P) ≤ h_{K+D}(P) + C_h`), Alpöge's `Inequality` immediately supplies the exact
-`(1 - 1/32) * h(P) ≤ N^{(1)}(P) + C₁` inequality required by `theoremA` and `theoremB`. -/
-theorem inequality_to_vojta_bound {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) {K D A : V.Divisor}
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C C_h : ℝ) (P : V.Point k)
-    (hA_cmp : V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (hIneq : Inequality V lK lD lA S (1 / 32) P (logRoot k + C)) :
-    (1 - 1 / 32 : ℝ) * normLogCanonHeight V lK lD P ≤
-      normTruncCount V lD S P + (logRoot k + C + (1 / 32) * C_h) := by
-  unfold Inequality at hIneq
-  unfold normLogCanonHeight at hA_cmp ⊢
-  unfold normTruncCount
+/-- **Algebraic Normalization Bridge (Truncated).** When `F = K`, `ε = 1 / 32`, and `h_A`
+satisfies `h_A x ≤ h_KD x + C_h` (in particular `C_h = 0` when taking `A = logCanonicalBundle D`
+and `h_A = h_KD`), OpenAI's `truncated_height_inequality` immediately supplies the exact
+`(1 - 1/32) * h_KD x ≤ count M D P + C₁` inequality required by `theoremA` and `theoremB`. -/
+theorem inequality_to_vojta_bound {K : Type} [Field K] [NumberField K]
+    (V : VarietyData K) (D : V.Divisor) (M : V.CountingModel)
+    (h_KD h_A : V.AlgPt → ℝ) (C C_h : ℝ) (x : V.AlgPt) (P : V.Pt K)
+    (hA_cmp : h_A x ≤ h_KD x + C_h)
+    (hIneq : h_KD x ≤ normalizedLogDiscriminant K + V.count M D P + (1 / 32 : ℝ) * h_A x + C) :
+    (1 - 1 / 32 : ℝ) * h_KD x ≤
+      V.count M D P + (normalizedLogDiscriminant K + C + (1 / 32) * C_h) := by
   linarith
 
 /-- **Algebraic Normalization Bridge (Untruncated).** Since any untruncated counting function `N`
-satisfies `N^{(1)}(D, P) ≤ N(D, P)`, Alpöge's `Inequality` equally supplies the untruncated bound
-`(1 - 1/32) * h(P) ≤ N(P) + C₁`. -/
-theorem inequality_to_vojta_bound_untruncated {k : Type} [Field k] [NumberField k] {Place : Type}
-    (V : VarietyData k Place) {K D A : V.Divisor}
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C C_h : ℝ) (P : V.Point k) (N_untr : ℝ)
-    (hA_cmp : V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (hN_ge : normTruncCount V lD S P ≤ N_untr)
-    (hIneq : Inequality V lK lD lA S (1 / 32) P (logRoot k + C)) :
-    (1 - 1 / 32 : ℝ) * normLogCanonHeight V lK lD P ≤
-      N_untr + (logRoot k + C + (1 / 32) * C_h) := by
-  have h1 := inequality_to_vojta_bound V lK lD lA S C C_h P hA_cmp hIneq
+satisfies `count M D P ≤ N` (as `count` counts each prime of contact at most once), OpenAI's
+`truncated_height_inequality` equally supplies `(1 - 1/32) * h_KD x ≤ N + C₁`. -/
+theorem inequality_to_vojta_bound_untruncated {K : Type} [Field K] [NumberField K]
+    (V : VarietyData K) (D : V.Divisor) (M : V.CountingModel)
+    (h_KD h_A : V.AlgPt → ℝ) (C C_h : ℝ) (x : V.AlgPt) (P : V.Pt K) (N_untr : ℝ)
+    (hA_cmp : h_A x ≤ h_KD x + C_h)
+    (hN_ge : V.count M D P ≤ N_untr)
+    (hIneq : h_KD x ≤ normalizedLogDiscriminant K + V.count M D P + (1 / 32 : ℝ) * h_A x + C) :
+    (1 - 1 / 32 : ℝ) * h_KD x ≤
+      N_untr + (normalizedLogDiscriminant K + C + (1 / 32) * C_h) := by
+  have h1 := inequality_to_vojta_bound V D M h_KD h_A C C_h x P hA_cmp hIneq
   linarith
 
-/-- **End-to-End Bridge: Alpöge `VojtaBothDegrees` (Conjunct 1) ⟹ Case A Contradiction
-(`M̄_{0,8}/ℚ`).** For any fixed number field `k` (instantiated at `k = ℚ`), a moduli variety
-`V` with chart `Φ : (Fin 8 → k) → V.Point k` pulling proper closed subsets back into polynomial
-zero loci in `coords crossRatioCoord 8`, Alpöge's `VojtaBothDegrees` together with the extracted
-Case A bounds on unbounded clusters yields `False`. -/
-theorem alpoge_vojta_caseA_contradiction
-    {k : Type} [Field k] [NumberField k] [DecidableEq k] {Place : Type}
-    (V : VarietyData k Place) (K D A : V.Divisor)
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C_h : ℝ)
-    (hA_cmp : ∀ P : V.Point k, V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (Φ : (Fin 8 → k) → V.Point k)
+/-- **End-to-End Bridge: OpenAI `truncated_height_inequality` ⟹ Case A Contradiction
+(`M̄_{0,8}/ℚ`).** For a fixed number field `K` (instantiated at `K = ℚ`), a moduli variety `V`
+with normal-crossings boundary `D`, big log-canonical bundle `K_X + D`, and chart
+`Φ : (Fin 8 → K) → V.AlgPt` descending to `K`-rational points `Φ_K : (Fin 8 → K) → V.Pt K` that
+pulls proper closed subsets back into polynomial zero loci in `coords crossRatioCoord 8`,
+OpenAI's `TruncatedHeightInequality` together with the extracted Case A bounds on unbounded
+clusters yields `False`. -/
+theorem openai_vojta_caseA_contradiction
+    {K : Type} [Field K] [NumberField K] [DecidableEq K]
+    (V : VarietyData K) (D : V.Divisor) (hD : V.HasNormalCrossings D)
+    (hBig : V.IsBig (V.logCanonicalBundle D))
+    (M : V.CountingModel) (h_KD : V.AlgPt → ℝ) (hWeil : V.Weil (V.logCanonicalBundle D) h_KD)
+    (Φ : (Fin 8 → K) → V.AlgPt) (Φ_K : (Fin 8 → K) → V.Pt K)
+    (hExt : ∀ x, V.Extends (Φ x) (Φ_K x))
     (hChart : ∀ Z : V.Closed, V.IsProper Z →
-      ∃ p : MvPolynomial (Fin 8) k, p ≠ 0 ∧
-        ∀ x : Fin 8 → k, eval (coords crossRatioCoord 8 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
-    (hVojta : VojtaBothDegrees V K D A)
-    (V_seq : ℕ → Finset k)
-    (A_ex B_ex : ℕ → (Fin 8 → k) → ℝ) (a b₀ W E : ℕ → ℝ)
+      ∃ p : MvPolynomial (Fin 8) K, p ≠ 0 ∧
+        ∀ x : Fin 8 → K, eval (coords crossRatioCoord 8 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
+    (hVojta : TruncatedHeightInequality V)
+    (V_seq : ℕ → Finset K)
+    (A_ex B_ex : ℕ → (Fin 8 → K) → ℝ) (a b₀ W E : ℕ → ℝ)
     (hV : Tendsto (fun j => #(V_seq j)) atTop atTop) (hW : Tendsto W atTop atTop)
     (hE : ∀ δ > 0, ∀ᶠ j in atTop, E j ≤ δ * W j)
     (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b₀ j)
@@ -682,37 +658,38 @@ theorem alpoge_vojta_caseA_contradiction
     (hsumA : ∀ j, ∑ x ∈ injTup (V_seq j) 8, A_ex j x ≤ a j * #(injTup (V_seq j) 8))
     (hsumB : ∀ j, ∑ x ∈ injTup (V_seq j) 8, B_ex j x ≤ b₀ j * #(injTup (V_seq j) 8))
     (hlow : ∀ j, ∀ x ∈ injTup (V_seq j) 8, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      (heightWeightA 8 : ℝ) * W j - E j ≤ normLogCanonHeight V lK lD (Φ x))
+      (heightWeightA 8 : ℝ) * W j - E j ≤ h_KD (Φ x))
     (hup : ∀ j, ∀ x ∈ injTup (V_seq j) 8, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      normTruncCount V lD S (Φ x) ≤ (countWeightA 8 : ℝ) * W j + E j) :
+      V.count M D (Φ_K x) ≤ (countWeightA 8 : ℝ) * W j + E j) :
     False := by
-  obtain ⟨Z, C, hZprop, hZIneq⟩ := hVojta.1 lK lD lA S (1 / 32) (by norm_num) 1 (le_refl 1)
+  obtain ⟨Z, hZprop, _, hZWeil⟩ :=
+    hVojta D hD (V.logCanonicalBundle D) hBig M 1 (le_refl 1) (1 / 32) (by norm_num)
+  obtain ⟨C, hZIneq⟩ := hZWeil h_KD h_KD hWeil hWeil
   obtain ⟨p, hpne, hpchart⟩ := hChart Z hZprop
-  have hfin1 : Module.finrank k k ≤ 1 := by rw [Module.finrank_self]
-  exact theoremA p hpne (logRoot k + C + (1 / 32) * C_h) V_seq A_ex B_ex
-    (fun _ x => normLogCanonHeight V lK lD (Φ x))
-    (fun _ x => normTruncCount V lD S (Φ x))
+  have hfin1 : Module.finrank K K ≤ 1 := by rw [Module.finrank_self]
+  exact theoremA p hpne (normalizedLogDiscriminant K + C + (1 / 32) * 0) V_seq A_ex B_ex
+    (fun _ x => h_KD (Φ x))
+    (fun _ x => V.count M D (Φ_K x))
     a b₀ W E hV hW hE ha hb hA hB hsumA hsumB hlow hup
     (fun _ x _ hp =>
-      inequality_to_vojta_bound V lK lD lA S C C_h (Φ x) (hA_cmp (Φ x))
-        (hZIneq k hfin1 (Φ x) (hpchart x hp)))
+      inequality_to_vojta_bound V D M h_KD h_KD C 0 (Φ x) (Φ_K x) (by linarith)
+        (hZIneq (Φ x) K (Φ_K x) (hExt x) (hpchart x hp) hfin1))
 
-/-- **End-to-End Bridge: Alpöge `VojtaBothDegrees` (Conjunct 1) ⟹ Case B Contradiction
+/-- **End-to-End Bridge: OpenAI `truncated_height_inequality` ⟹ Case B Contradiction
 (`M̄_{0,7}/ℚ(i)` and unitary twist `M̄_{0,7}^σ/ℚ`).** -/
-theorem alpoge_vojta_caseB_contradiction
-    {k : Type} [Field k] [NumberField k] [DecidableEq k] {Place : Type}
-    (V : VarietyData k Place) (K D A : V.Divisor)
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C_h : ℝ)
-    (hA_cmp : ∀ P : V.Point k, V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (Φ : (Fin 5 → k) → V.Point k)
+theorem openai_vojta_caseB_contradiction
+    {K : Type} [Field K] [NumberField K] [DecidableEq K]
+    (V : VarietyData K) (D : V.Divisor) (hD : V.HasNormalCrossings D)
+    (hBig : V.IsBig (V.logCanonicalBundle D))
+    (M : V.CountingModel) (h_KD : V.AlgPt → ℝ) (hWeil : V.Weil (V.logCanonicalBundle D) h_KD)
+    (Φ : (Fin 5 → K) → V.AlgPt) (Φ_K : (Fin 5 → K) → V.Pt K)
+    (hExt : ∀ x, V.Extends (Φ x) (Φ_K x))
     (hChart : ∀ Z : V.Closed, V.IsProper Z →
-      ∃ p : MvPolynomial (Fin 5) k, p ≠ 0 ∧
-        ∀ x : Fin 5 → k, eval (coords ratioCoord 5 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
-    (hVojta : VojtaBothDegrees V K D A)
-    (V_seq : ℕ → Finset k) (hV0 : ∀ j, (0 : k) ∉ V_seq j)
-    (A_ex B_ex : ℕ → (Fin 5 → k) → ℝ) (a b₀ W E : ℕ → ℝ)
+      ∃ p : MvPolynomial (Fin 5) K, p ≠ 0 ∧
+        ∀ x : Fin 5 → K, eval (coords ratioCoord 5 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
+    (hVojta : TruncatedHeightInequality V)
+    (V_seq : ℕ → Finset K) (hV0 : ∀ j, (0 : K) ∉ V_seq j)
+    (A_ex B_ex : ℕ → (Fin 5 → K) → ℝ) (a b₀ W E : ℕ → ℝ)
     (hV : Tendsto (fun j => #(V_seq j)) atTop atTop) (hW : Tendsto W atTop atTop)
     (hE : ∀ δ > 0, ∀ᶠ j in atTop, E j ≤ δ * W j)
     (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b₀ j)
@@ -721,80 +698,42 @@ theorem alpoge_vojta_caseB_contradiction
     (hsumA : ∀ j, ∑ x ∈ injTup (V_seq j) 5, A_ex j x ≤ a j * #(injTup (V_seq j) 5))
     (hsumB : ∀ j, ∑ x ∈ injTup (V_seq j) 5, B_ex j x ≤ b₀ j * #(injTup (V_seq j) 5))
     (hlow : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      (heightWeightB 5 : ℝ) * W j - E j ≤ normLogCanonHeight V lK lD (Φ x))
+      (heightWeightB 5 : ℝ) * W j - E j ≤ h_KD (Φ x))
     (hup : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      normTruncCount V lD S (Φ x) ≤ (countWeightB 5 : ℝ) * W j + E j) :
+      V.count M D (Φ_K x) ≤ (countWeightB 5 : ℝ) * W j + E j) :
     False := by
-  obtain ⟨Z, C, hZprop, hZIneq⟩ := hVojta.1 lK lD lA S (1 / 32) (by norm_num) 1 (le_refl 1)
+  obtain ⟨Z, hZprop, _, hZWeil⟩ :=
+    hVojta D hD (V.logCanonicalBundle D) hBig M 1 (le_refl 1) (1 / 32) (by norm_num)
+  obtain ⟨C, hZIneq⟩ := hZWeil h_KD h_KD hWeil hWeil
   obtain ⟨p, hpne, hpchart⟩ := hChart Z hZprop
-  have hfin1 : Module.finrank k k ≤ 1 := by rw [Module.finrank_self]
-  exact theoremB p hpne (logRoot k + C + (1 / 32) * C_h) V_seq hV0 A_ex B_ex
-    (fun _ x => normLogCanonHeight V lK lD (Φ x))
-    (fun _ x => normTruncCount V lD S (Φ x))
+  have hfin1 : Module.finrank K K ≤ 1 := by rw [Module.finrank_self]
+  exact theoremB p hpne (normalizedLogDiscriminant K + C + (1 / 32) * 0) V_seq hV0 A_ex B_ex
+    (fun _ x => h_KD (Φ x))
+    (fun _ x => V.count M D (Φ_K x))
     a b₀ W E hV hW hE ha hb hA hB hsumA hsumB hlow hup
     (fun _ x _ hp =>
-      inequality_to_vojta_bound V lK lD lA S C C_h (Φ x) (hA_cmp (Φ x))
-        (hZIneq k hfin1 (Φ x) (hpchart x hp)))
-
-/-- **End-to-End Bridge via Conjunct 2 of `VojtaBothDegrees` (Bounded Absolute Degree
-`finrank ℚ F ≤ finrank ℚ k`).** Shows the second conjunct of `VojtaBothDegrees` equally closes
-Case B (`M̄_{0,7}/ℚ(i)` or `M̄_{0,7}^σ/ℚ`). -/
-theorem alpoge_vojta_caseB_conjunct2_contradiction
-    {k : Type} [Field k] [NumberField k] [DecidableEq k] {Place : Type}
-    (V : VarietyData k Place) (K D A : V.Divisor)
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C_h : ℝ)
-    (hA_cmp : ∀ P : V.Point k, V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (Φ : (Fin 5 → k) → V.Point k)
-    (hChart : ∀ Z : V.Closed, V.IsProper Z →
-      ∃ p : MvPolynomial (Fin 5) k, p ≠ 0 ∧
-        ∀ x : Fin 5 → k, eval (coords ratioCoord 5 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
-    (hVojta : VojtaBothDegrees V K D A)
-    (V_seq : ℕ → Finset k) (hV0 : ∀ j, (0 : k) ∉ V_seq j)
-    (A_ex B_ex : ℕ → (Fin 5 → k) → ℝ) (a b₀ W E : ℕ → ℝ)
-    (hV : Tendsto (fun j => #(V_seq j)) atTop atTop) (hW : Tendsto W atTop atTop)
-    (hE : ∀ δ > 0, ∀ᶠ j in atTop, E j ≤ δ * W j)
-    (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b₀ j)
-    (hA : ∀ j, ∀ x ∈ injTup (V_seq j) 5, 0 ≤ A_ex j x)
-    (hB : ∀ j, ∀ x ∈ injTup (V_seq j) 5, 0 ≤ B_ex j x)
-    (hsumA : ∀ j, ∑ x ∈ injTup (V_seq j) 5, A_ex j x ≤ a j * #(injTup (V_seq j) 5))
-    (hsumB : ∀ j, ∑ x ∈ injTup (V_seq j) 5, B_ex j x ≤ b₀ j * #(injTup (V_seq j) 5))
-    (hlow : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      (heightWeightB 5 : ℝ) * W j - E j ≤ normLogCanonHeight V lK lD (Φ x))
-    (hup : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      normTruncCount V lD S (Φ x) ≤ (countWeightB 5 : ℝ) * W j + E j) :
-    False := by
-  obtain ⟨Z, C, hZprop, hZIneq⟩ :=
-    hVojta.2 lK lD lA S (1 / 32) (by norm_num) (Module.finrank ℚ k) (le_refl _)
-  obtain ⟨p, hpne, hpchart⟩ := hChart Z hZprop
-  exact theoremB p hpne (logRoot k + C + (1 / 32) * C_h) V_seq hV0 A_ex B_ex
-    (fun _ x => normLogCanonHeight V lK lD (Φ x))
-    (fun _ x => normTruncCount V lD S (Φ x))
-    a b₀ W E hV hW hE ha hb hA hB hsumA hsumB hlow hup
-    (fun _ x _ hp =>
-      inequality_to_vojta_bound V lK lD lA S C C_h (Φ x) (hA_cmp (Φ x))
-        (hZIneq k (le_refl _) (Φ x) (hpchart x hp)))
+      inequality_to_vojta_bound V D M h_KD h_KD C 0 (Φ x) (Φ_K x) (by linarith)
+        (hZIneq (Φ x) K (Φ_K x) (hExt x) (hpchart x hp) hfin1))
 
 /-- **Untruncated Bridge (Combining Part 1 Lemma A.1 & Part 2).** When the extracted upper bound
-holds for the *untruncated* counting function `N_untr` (via Lemma A.1) and `N^{(1)} ≤ N_untr`,
-Alpöge's `VojtaBothDegrees` closes Case B identically without relying on radical truncation. -/
-theorem alpoge_vojta_caseB_untruncated_contradiction
-    {k : Type} [Field k] [NumberField k] [DecidableEq k] {Place : Type}
-    (V : VarietyData k Place) (K D A : V.Divisor)
-    (lK : V.LocalHeight K) (lD : V.LocalHeight D) (lA : V.LocalHeight A)
-    (S : Finset Place) (C_h : ℝ)
-    (hA_cmp : ∀ P : V.Point k, V.height lA P / (Module.finrank ℚ k : ℝ) ≤
-      normLogCanonHeight V lK lD P + C_h)
-    (Φ : (Fin 5 → k) → V.Point k)
-    (V_seq : ℕ → Finset k) (hV0 : ∀ j, (0 : k) ∉ V_seq j)
-    (N_untr : ℕ → (Fin 5 → k) → ℝ)
-    (hN_ge : ∀ j, ∀ x ∈ injTup (V_seq j) 5, normTruncCount V lD S (Φ x) ≤ N_untr j x)
+holds for the *untruncated* counting function `N_untr` (via Lemma A.1) and `count M D ≤ N_untr`,
+OpenAI's `TruncatedHeightInequality` closes Case B identically without relying on radical
+truncation. -/
+theorem openai_vojta_caseB_untruncated_contradiction
+    {K : Type} [Field K] [NumberField K] [DecidableEq K]
+    (V : VarietyData K) (D : V.Divisor) (hD : V.HasNormalCrossings D)
+    (hBig : V.IsBig (V.logCanonicalBundle D))
+    (M : V.CountingModel) (h_KD : V.AlgPt → ℝ) (hWeil : V.Weil (V.logCanonicalBundle D) h_KD)
+    (Φ : (Fin 5 → K) → V.AlgPt) (Φ_K : (Fin 5 → K) → V.Pt K)
+    (hExt : ∀ x, V.Extends (Φ x) (Φ_K x))
+    (V_seq : ℕ → Finset K) (hV0 : ∀ j, (0 : K) ∉ V_seq j)
+    (N_untr : ℕ → (Fin 5 → K) → ℝ)
+    (hN_ge : ∀ j, ∀ x ∈ injTup (V_seq j) 5, V.count M D (Φ_K x) ≤ N_untr j x)
     (hChart : ∀ Z : V.Closed, V.IsProper Z →
-      ∃ p : MvPolynomial (Fin 5) k, p ≠ 0 ∧
-        ∀ x : Fin 5 → k, eval (coords ratioCoord 5 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
-    (hVojta : VojtaBothDegrees V K D A)
-    (A_ex B_ex : ℕ → (Fin 5 → k) → ℝ) (a b₀ W E : ℕ → ℝ)
+      ∃ p : MvPolynomial (Fin 5) K, p ≠ 0 ∧
+        ∀ x : Fin 5 → K, eval (coords ratioCoord 5 x) p ≠ 0 → ¬ V.MemClosed (Φ x) Z)
+    (hVojta : TruncatedHeightInequality V)
+    (A_ex B_ex : ℕ → (Fin 5 → K) → ℝ) (a b₀ W E : ℕ → ℝ)
     (hV : Tendsto (fun j => #(V_seq j)) atTop atTop) (hW : Tendsto W atTop atTop)
     (hE : ∀ δ > 0, ∀ᶠ j in atTop, E j ≤ δ * W j)
     (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b₀ j)
@@ -803,76 +742,95 @@ theorem alpoge_vojta_caseB_untruncated_contradiction
     (hsumA : ∀ j, ∑ x ∈ injTup (V_seq j) 5, A_ex j x ≤ a j * #(injTup (V_seq j) 5))
     (hsumB : ∀ j, ∑ x ∈ injTup (V_seq j) 5, B_ex j x ≤ b₀ j * #(injTup (V_seq j) 5))
     (hlow : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
-      (heightWeightB 5 : ℝ) * W j - E j ≤ normLogCanonHeight V lK lD (Φ x))
+      (heightWeightB 5 : ℝ) * W j - E j ≤ h_KD (Φ x))
     (hup_untr : ∀ j, ∀ x ∈ injTup (V_seq j) 5, A_ex j x / a j + B_ex j x / b₀ j ≤ 4 →
       N_untr j x ≤ (countWeightB 5 : ℝ) * W j + E j) :
     False := by
-  obtain ⟨Z, C, hZprop, hZIneq⟩ := hVojta.1 lK lD lA S (1 / 32) (by norm_num) 1 (le_refl 1)
+  obtain ⟨Z, hZprop, _, hZWeil⟩ :=
+    hVojta D hD (V.logCanonicalBundle D) hBig M 1 (le_refl 1) (1 / 32) (by norm_num)
+  obtain ⟨C, hZIneq⟩ := hZWeil h_KD h_KD hWeil hWeil
   obtain ⟨p, hpne, hpchart⟩ := hChart Z hZprop
-  have hfin1 : Module.finrank k k ≤ 1 := by rw [Module.finrank_self]
-  exact theoremB p hpne (logRoot k + C + (1 / 32) * C_h) V_seq hV0 A_ex B_ex
-    (fun _ x => normLogCanonHeight V lK lD (Φ x)) N_untr
+  have hfin1 : Module.finrank K K ≤ 1 := by rw [Module.finrank_self]
+  exact theoremB p hpne (normalizedLogDiscriminant K + C + (1 / 32) * 0) V_seq hV0 A_ex B_ex
+    (fun _ x => h_KD (Φ x)) N_untr
     a b₀ W E hV hW hE ha hb hA hB hsumA hsumB hlow hup_untr
     (fun j x hx hp =>
-      inequality_to_vojta_bound_untruncated V lK lD lA S C C_h (Φ x) (N_untr j x)
-        (hA_cmp (Φ x)) (hN_ge j x hx) (hZIneq k hfin1 (Φ x) (hpchart x hp)))
+      inequality_to_vojta_bound_untruncated V D M h_KD h_KD C 0 (Φ x) (Φ_K x) (N_untr j x)
+        (by linarith) (hN_ge j x hx)
+        (hZIneq (Φ x) K (Φ_K x) (hExt x) (hpchart x hp) hfin1))
 
-/-- **Non-Vacuity Check:** The standalone `AlpogeVojtaInterface` (`VojtaBothDegrees` + `Inequality`)
+/-- **Non-Vacuity Check:** The standalone `OpenAIVojtaInterface` (`TruncatedHeightInequality`)
 is satisfiable on a concrete model over `ℚ` (zero heights and zero counting functions, where
-`0 ≤ logRoot F + 0` holds unconditionally because `|discr F| ≥ 1` for every number field `F`). -/
-theorem vojtaBothDegrees_satisfiable_trivial :
-    let V : VarietyData ℚ Unit :=
-      { Point := fun _ _ _ => Unit
+`0 ≤ normalizedLogDiscriminant F + 0` holds unconditionally because `|discr F| ≥ 1` for every
+number field `F`). -/
+theorem truncatedHeightInequality_satisfiable_trivial :
+    let V : VarietyData ℚ :=
+      { AlgPt := Unit
+        Pt := fun _ _ _ _ => Unit
+        Extends := fun _ _ => True
         Closed := Unit
         IsProper := fun _ => True
-        MemClosed := fun _ _ => False
         Divisor := Unit
-        IsCanonical := fun _ => True
-        IsNormalCrossings := fun _ => True
+        HasNormalCrossings := fun _ => True
+        ContainsSupport := fun _ _ => True
+        MemClosed := fun _ _ => False
+        LineBundle := Unit
+        logCanonicalBundle := fun _ => ()
         IsBig := fun _ => True
-        LocalHeight := fun _ => Unit
-        height := fun _ _ => 0
-        truncatedCount := fun _ _ _ => 0 }
-    VojtaBothDegrees V () () () := by
+        CountingModel := Unit
+        count := fun _ _ {_} _ _ _ _ => 0
+        Weil := fun _ h => ∀ x, h x = 0 }
+    TruncatedHeightInequality V := by
   intro V
-  have hlogRoot_nonneg : ∀ (F : Type) [Field F] [NumberField F], 0 ≤ logRoot F := by
+  have hdisc_nonneg : ∀ (F : Type) [Field F] [NumberField F],
+      0 ≤ normalizedLogDiscriminant F := by
     intro F _ _
-    unfold logRoot
+    unfold normalizedLogDiscriminant
     apply div_nonneg
     · apply Real.log_nonneg
       have hne : NumberField.discr F ≠ 0 := NumberField.discr_ne_zero F
       have h1 : (1 : ℤ) ≤ |NumberField.discr F| := Int.one_le_abs hne
       exact_mod_cast h1
     · exact Nat.cast_nonneg _
-  constructor
-  · intro _ _ _ _ _ _ _ _
-    refine ⟨(), 0, trivial, fun F _ _ _ _ _ _ => ?_⟩
-    unfold Inequality
-    simp [V]
-    exact hlogRoot_nonneg F
-  · intro _ _ _ _ _ _ _ _
-    refine ⟨(), 0, trivial, fun F _ _ _ _ _ _ => ?_⟩
-    unfold Inequality
-    simp [V]
-    exact hlogRoot_nonneg F
+  intro _ _ _ _ _ _ _ _ _
+  refine ⟨(), trivial, trivial, fun h_KD h_A hWKD hWA => ⟨0, fun x F _ _ _ _ _ _ _ => ?_⟩⟩
+  have h1 : h_KD x = 0 := hWKD x
+  have h2 : h_A x = 0 := hWA x
+  simp only [V, h1, h2, mul_zero, add_zero]
+  exact hdisc_nonneg F
 
-end AlpogeVojtaInterface
+end OpenAIVojtaInterface
 
 end GaussianChain.DualTreeAndVojtaBridge
 
 -- Axiom audit for all core theorems (expected: subset of `propext`, `Classical.choice`, `Quot.sound`).
-#print axioms GaussianChain.DualTreeAndVojtaBridge.laminar_exists_lca_pair
-#print axioms GaussianChain.DualTreeAndVojtaBridge.laminar_sum_le_pair_sum
-#print axioms GaussianChain.DualTreeAndVojtaBridge.ultrametric_dual_tree_bound
-#print axioms GaussianChain.DualTreeAndVojtaBridge.spineCountB_eq_max_sub_min
-#print axioms GaussianChain.DualTreeAndVojtaBridge.local_dual_tree_bound_caseA
-#print axioms GaussianChain.DualTreeAndVojtaBridge.local_dual_tree_bound_caseB
-#print axioms GaussianChain.DualTreeAndVojtaBridge.local_ultrametric_dual_tree_bound_caseB
-#print axioms GaussianChain.DualTreeAndVojtaBridge.example_five_leaf_dual_tree
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.logRoot_rat
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.inequality_to_vojta_bound
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.alpoge_vojta_caseA_contradiction
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.alpoge_vojta_caseB_contradiction
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.alpoge_vojta_caseB_conjunct2_contradiction
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.alpoge_vojta_caseB_untruncated_contradiction
-#print axioms GaussianChain.DualTreeAndVojtaBridge.AlpogeVojtaInterface.vojtaBothDegrees_satisfiable_trivial
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms laminar_exists_lca_pair
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms laminar_sum_le_pair_sum
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms ultrametric_dual_tree_bound
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms spineCountB_eq_max_sub_min
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms local_dual_tree_bound_caseA
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms local_dual_tree_bound_caseB
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms local_ultrametric_dual_tree_bound_caseB
+open GaussianChain.DualTreeAndVojtaBridge in
+#print axioms example_five_leaf_dual_tree
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms normalizedLogDiscriminant_rat
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms inequality_to_vojta_bound
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms inequality_to_vojta_bound_untruncated
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms openai_vojta_caseA_contradiction
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms openai_vojta_caseB_contradiction
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms openai_vojta_caseB_untruncated_contradiction
+open GaussianChain.DualTreeAndVojtaBridge.OpenAIVojtaInterface in
+#print axioms truncatedHeightInequality_satisfiable_trivial
